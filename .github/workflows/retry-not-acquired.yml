@@ -1,0 +1,51 @@
+# GitHub bricht macos-latest ab, wenn in etwa 15 Minuten kein Runner kommt.
+# Der Lauf wird rot, obwohl kein Test gelaufen ist (leere steps, Annotation
+# "not acquired by Runner of type hosted"). Dieselbe Suite einmal neu
+# anstossen; echte Fehler bleiben rot, weil sie diese Annotation nicht haben.
+#
+# workflow_run nimmt die Datei von main. Eine Aenderung hier wirkt erst
+# nach dem Merge. GITHUB_TOKEN-Reruns loesen oft keinen zweiten workflow_run
+# aus; run_attempt begrenzt zusaetzlich auf zwei automatische Versuche.
+name: Retry not acquired
+
+on:
+  workflow_run:
+    workflows: [Tests, macOS]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Re-run jobs that never got a runner
+    if: >-
+      github.event.workflow_run.conclusion != 'success'
+      && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Re-run failed jobs when a runner was never assigned
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          retry=0
+          while IFS= read -r job_id; do
+            [ -z "$job_id" ] && continue
+            if gh api "repos/${GITHUB_REPOSITORY}/check-runs/${job_id}/annotations" \
+              --jq '.[].message' | grep -Fq 'not acquired by Runner'; then
+              retry=1
+              break
+            fi
+          done < <(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" \
+            --jq '.jobs[] | select(.conclusion=="cancelled" or .conclusion=="failure") | .id')
+          if [ "$retry" -eq 1 ]; then
+            echo "Runner was never assigned; re-running failed jobs of ${RUN_ID}."
+            gh run rerun "$RUN_ID" --failed
+          else
+            echo "No runner-acquisition cancel; leaving run ${RUN_ID} as it is."
+          fi

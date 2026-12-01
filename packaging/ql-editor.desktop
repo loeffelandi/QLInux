@@ -2,12 +2,14 @@
 Type=Application
 Name=QLInux
 GenericName=Label Editor
-Comment=Labels for Brother QL printers
-Comment[de]=Etiketten für Brother-QL-Drucker
+GenericName[de]=Etiketteneditor
+Comment=Labels for Brother QL printers and Avery Zweckform sheets
+Comment[de]=Etiketten für Brother-QL-Drucker und Avery-Zweckform-Bögen
 Exec=ql-editor %F
 Icon=ql-editor
 Terminal=false
 Categories=Graphics;
-Keywords=label;etiketten;brother;ql;p-touch;
+Keywords=label;barcode;qr;p-touch;brother;avery;zweckform;printer;
+Keywords[de]=etikett;etiketten;etikettendrucker;barcode;zweckform;avery;brother;p-touch;
 MimeType=application/x-qlinux-label;application/x-brother-lbx;
 StartupNotify=true

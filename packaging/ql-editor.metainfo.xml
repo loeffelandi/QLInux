@@ -23,12 +23,24 @@
   <categories>
     <category>Graphics</category>
   </categories>
+  <keywords>
+    <keyword>p-touch</keyword>
+    <keyword>barcode</keyword>
+    <keyword>qr-code</keyword>
+    <keyword>label-printer</keyword>
+    <keyword xml:lang="de">p-touch</keyword>
+    <keyword xml:lang="de">barcode</keyword>
+    <keyword xml:lang="de">etikettendrucker</keyword>
+    <keyword xml:lang="de">zweckform</keyword>
+  </keywords>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/loeffelandi/QLInux/main/assets/screenshot-main.png</image>
+      <image>https://raw.githubusercontent.com/loeffelandi/QLInux/main/assets/screenshot-main-themes.png</image>
+      <caption>The label canvas in light and dark</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/loeffelandi/QLInux/main/assets/screenshot-print.png</image>
+      <image>https://raw.githubusercontent.com/loeffelandi/QLInux/main/assets/screenshot-print-themes.png</image>
+      <caption>Print preview in light and dark</caption>
     </screenshot>
   </screenshots>
   <releases>

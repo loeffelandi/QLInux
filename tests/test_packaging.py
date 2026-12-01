@@ -112,3 +112,25 @@ def test_icns_files_exist_for_the_app_and_both_file_types():
     spec = (ROOT / "packaging" / "ql_editor.spec").read_text(encoding="utf-8")
     for icon in icons:
         assert icon.name in spec
+
+
+def test_desktop_and_metainfo_name_the_search_terms():
+    desktop = (ROOT / "packaging" / "ql-editor.desktop").read_text(encoding="utf-8")
+    keywords = next(
+        line for line in desktop.splitlines() if line.startswith("Keywords=")
+    )
+    keywords_de = next(
+        line for line in desktop.splitlines() if line.startswith("Keywords[de]=")
+    )
+    for term in ("p-touch", "barcode", "zweckform", "avery"):
+        assert term in keywords
+        assert term in keywords_de
+    assert "etikettendrucker" in keywords_de
+    meta = (ROOT / "packaging" / "ql-editor.metainfo.xml").read_text(encoding="utf-8")
+    for term in ("p-touch", "barcode", "etikettendrucker", "zweckform"):
+        assert f"<keyword>{term}</keyword>" in meta or (
+            f'<keyword xml:lang="de">{term}</keyword>' in meta
+        )
+    for name in ("screenshot-main-themes.png", "screenshot-print-themes.png"):
+        assert name in meta
+        assert (ROOT / "assets" / name).is_file()
